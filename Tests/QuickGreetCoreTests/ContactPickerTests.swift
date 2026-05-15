@@ -7,7 +7,7 @@ final class ContactPickerTests: XCTestCase {
     func testPickerExcludesDisabledContacts() {
         let enabled = makeContact(name: "张三", weight: 5, enabled: true)
         let disabled = makeContact(name: "李四", weight: 10, enabled: false)
-        let picker = ContactPicker(random: SeededRandomNumberGenerator(seed: 42))
+        var picker = ContactPicker(random: SeededRandomNumberGenerator(seed: 42), calendar: gregorianCalendar)
 
         let result = picker.pickContacts(
             from: [enabled, disabled],
@@ -31,7 +31,7 @@ final class ContactPickerTests: XCTestCase {
                 contentSourceType: .news
             )
         ]
-        let picker = ContactPicker(random: SeededRandomNumberGenerator(seed: 1))
+        var picker = ContactPicker(random: SeededRandomNumberGenerator(seed: 1), calendar: gregorianCalendar)
 
         let result = picker.pickContacts(
             from: [copiedThisMonth, notCopied],
@@ -55,7 +55,7 @@ final class ContactPickerTests: XCTestCase {
                 contentSourceType: .news
             )
         ]
-        let picker = ContactPicker(random: SeededRandomNumberGenerator(seed: 5))
+        var picker = ContactPicker(random: SeededRandomNumberGenerator(seed: 5), calendar: gregorianCalendar)
 
         let result = picker.pickContacts(
             from: [recent, alternative],
@@ -65,6 +65,98 @@ final class ContactPickerTests: XCTestCase {
         )
 
         XCTAssertEqual(result.map(\.id), [alternative.id])
+    }
+
+    func testRecentCopiedContactsAreStillEligibleWhenAllOptionsAreRecent() {
+        let first = makeContact(name: "张三", weight: 10, enabled: true)
+        let second = makeContact(name: "李四", weight: 5, enabled: true)
+        let logs = [
+            InteractionLog(
+                contactID: first.id,
+                action: .copyGreeting,
+                timestamp: now.addingTimeInterval(-60 * 60),
+                includedLink: false,
+                contentSourceType: .news
+            ),
+            InteractionLog(
+                contactID: second.id,
+                action: .copyGreetingWithLink,
+                timestamp: now.addingTimeInterval(-30 * 60),
+                includedLink: true,
+                contentSourceType: .news
+            )
+        ]
+        var picker = ContactPicker(random: SeededRandomNumberGenerator(seed: 3), calendar: gregorianCalendar)
+
+        let result = picker.pickContacts(
+            from: [first, second],
+            logs: logs,
+            now: now,
+            countRange: 1...1
+        )
+
+        XCTAssertEqual(result.count, 1)
+        XCTAssertTrue([first.id, second.id].contains(result[0].id))
+    }
+
+    func testReusedPickerAdvancesRandomSequenceAcrossCalls() {
+        let first = makeContact(name: "张三", weight: 1, enabled: true)
+        let second = makeContact(name: "李四", weight: 1, enabled: true)
+        let third = makeContact(name: "王五", weight: 1, enabled: true)
+        let contacts = [first, second, third]
+        var picker = ContactPicker(random: SeededRandomNumberGenerator(seed: 1), calendar: gregorianCalendar)
+        var freshPicker = ContactPicker(random: SeededRandomNumberGenerator(seed: 1), calendar: gregorianCalendar)
+
+        let firstResult = picker.pickContacts(from: contacts, logs: [], now: now, countRange: 1...1)
+        let secondResult = picker.pickContacts(from: contacts, logs: [], now: now, countRange: 1...1)
+        let freshResult = freshPicker.pickContacts(from: contacts, logs: [], now: now, countRange: 1...1)
+
+        XCTAssertEqual(firstResult.map(\.id), freshResult.map(\.id))
+        XCTAssertNotEqual(secondResult.map(\.id), freshResult.map(\.id))
+    }
+
+    func testPickerClampsNonPositiveCountRangeWhenContactsExist() {
+        let enabled = makeContact(name: "张三", weight: 5, enabled: true)
+        var picker = ContactPicker(random: SeededRandomNumberGenerator(seed: 1), calendar: gregorianCalendar)
+
+        let result = picker.pickContacts(
+            from: [enabled],
+            logs: [],
+            now: now,
+            countRange: -1...1
+        )
+
+        XCTAssertEqual(result.map(\.id), [enabled.id])
+    }
+
+    func testPickerUsesInjectedCalendarForMonthlyCoverage() {
+        let copiedOutsideInjectedMonth = makeContact(name: "张三", weight: 10, enabled: true)
+        let neverCopied = makeContact(name: "李四", weight: 1, enabled: true)
+        let now = date(year: 2026, month: 3, day: 1, hour: 0, minute: 30)
+        let previousMonthInUTC = date(year: 2026, month: 2, day: 28, hour: 23, minute: 30)
+        let logs = [
+            InteractionLog(
+                contactID: copiedOutsideInjectedMonth.id,
+                action: .copyGreeting,
+                timestamp: previousMonthInUTC,
+                includedLink: false,
+                contentSourceType: .news
+            )
+        ]
+        var picker = ContactPicker(
+            random: SeededRandomNumberGenerator(seed: 3),
+            recentCopyCooldown: 0,
+            calendar: gregorianCalendar
+        )
+
+        let result = picker.pickContacts(
+            from: [copiedOutsideInjectedMonth, neverCopied],
+            logs: logs,
+            now: now,
+            countRange: 1...1
+        )
+
+        XCTAssertEqual(result.map(\.id), [copiedOutsideInjectedMonth.id])
     }
 
     func testContactClampsWeightIntoSupportedRange() {
@@ -119,5 +211,23 @@ final class ContactPickerTests: XCTestCase {
             createdAt: now,
             updatedAt: now
         )
+    }
+
+    private var gregorianCalendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        return calendar
+    }
+
+    private func date(year: Int, month: Int, day: Int, hour: Int, minute: Int) -> Date {
+        DateComponents(
+            calendar: gregorianCalendar,
+            timeZone: gregorianCalendar.timeZone,
+            year: year,
+            month: month,
+            day: day,
+            hour: hour,
+            minute: minute
+        ).date!
     }
 }
