@@ -27,6 +27,27 @@ final class SensitiveTopicFilterTests: XCTestCase {
         XCTAssertTrue(filter.isAllowed(title: "新型可穿戴设备关注睡眠质量", summary: "偏生活方式的健康科技"))
     }
 
+    func testFilterAllowsBenignEnglishWordsContainingBlockedTerms() {
+        let filter = SensitiveTopicFilter()
+
+        XCTAssertTrue(filter.isAllowed(
+            title: "Software update improves health records",
+            summary: "A useful release for clinics"
+        ))
+        XCTAssertTrue(filter.isAllowed(
+            title: "Hardware release focuses on battery life",
+            summary: "Consumer technology news"
+        ))
+        XCTAssertTrue(filter.isAllowed(
+            title: "Selection tool helps researchers organize papers",
+            summary: "A productivity feature"
+        ))
+        XCTAssertTrue(filter.isAllowed(
+            title: "Deadline reminder app adds calendar sync",
+            summary: "A lightweight productivity update"
+        ))
+    }
+
     func testRankerPrefersMatchingTagsAndRecentNews() {
         let now = Date(timeIntervalSince1970: 1_777_800_000)
         let items = [

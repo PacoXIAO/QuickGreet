@@ -18,10 +18,33 @@ public struct SensitiveTopicFilter: Sendable {
 
     public func isAllowed(title: String, summary: String) -> Bool {
         let text = "\(title) \(summary)".lowercased()
-        return !blockedTerms.contains { text.contains($0.lowercased()) }
+        return !blockedTerms.contains { matches(blockedTerm: $0, in: text) }
     }
 
     public func filter(_ items: [ContentItem]) -> [ContentItem] {
         items.filter { isAllowed(title: $0.title, summary: $0.summary) }
+    }
+
+    private func matches(blockedTerm: String, in text: String) -> Bool {
+        let normalizedTerm = blockedTerm.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !normalizedTerm.isEmpty else {
+            return false
+        }
+
+        guard isLatinTerm(normalizedTerm) else {
+            return text.contains(normalizedTerm)
+        }
+
+        let pattern = "(?<![A-Za-z0-9])\(NSRegularExpression.escapedPattern(for: normalizedTerm))(?![A-Za-z0-9])"
+        return text.range(of: pattern, options: .regularExpression) != nil
+    }
+
+    private func isLatinTerm(_ value: String) -> Bool {
+        value.unicodeScalars.allSatisfy { scalar in
+            (65...90).contains(scalar.value)
+                || (97...122).contains(scalar.value)
+                || (48...57).contains(scalar.value)
+                || scalar.value == 32
+        }
     }
 }
