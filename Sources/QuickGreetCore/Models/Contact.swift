@@ -1,5 +1,12 @@
 import Foundation
 
+public struct AnonymizedContactContext: Equatable, Codable, Sendable {
+    public var surname: String
+    public var category: String
+    public var tags: [String]
+    public var languageCode: String
+}
+
 public struct Contact: Identifiable, Equatable, Codable, Sendable {
     public var id: UUID
     public var fullName: String
@@ -16,6 +23,15 @@ public struct Contact: Identifiable, Equatable, Codable, Sendable {
     public var isEnabled: Bool
     public var createdAt: Date
     public var updatedAt: Date
+
+    public var anonymizedContext: AnonymizedContactContext {
+        AnonymizedContactContext(
+            surname: surname,
+            category: category,
+            tags: tags,
+            languageCode: languageCode
+        )
+    }
 
     private enum CodingKeys: String, CodingKey {
         case id
