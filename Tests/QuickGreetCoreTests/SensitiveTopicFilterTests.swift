@@ -11,6 +11,15 @@ final class SensitiveTopicFilterTests: XCTestCase {
         XCTAssertFalse(filter.isAllowed(title: "这种疾病非常可怕", summary: "恐吓式健康内容"))
     }
 
+    func testFilterRejectsEnglishHeavyOrRiskyTopics() {
+        let filter = SensitiveTopicFilter()
+
+        XCTAssertFalse(filter.isAllowed(title: "War conflict escalates", summary: "Regional tensions rise"))
+        XCTAssertFalse(filter.isAllowed(title: "Election violence", summary: "Attack reported near polling site"))
+        XCTAssertFalse(filter.isAllowed(title: "Investment advice", summary: "Stock picks for fast gains"))
+        XCTAssertFalse(filter.isAllowed(title: "Cancer death risk", summary: "Frightening medical warning"))
+    }
+
     func testFilterAllowsUsefulTechnologyAndHealthTopics() {
         let filter = SensitiveTopicFilter()
 
@@ -29,6 +38,33 @@ final class SensitiveTopicFilterTests: XCTestCase {
         let ranked = ranker.rank(items, forTags: ["AI", "医疗健康"], now: now)
 
         XCTAssertEqual(ranked.first?.title, "AI 医疗工具更新")
+    }
+
+    func testRankerDoesNotMatchShortLatinTagsInsideWords() {
+        let now = Date(timeIntervalSince1970: 1_777_800_000)
+        let items = [
+            item(title: "Rain forecast", topic: .generalFallback, fetchedAt: now),
+            item(title: "Robotics platform update", topic: .technology, fetchedAt: now)
+        ]
+        let ranker = ContentRanker()
+
+        let ranked = ranker.rank(items, forTags: ["", "  ", "AI"], now: now)
+
+        XCTAssertEqual(ranked.first?.title, "Robotics platform update")
+    }
+
+    func testRankerCapsFuturePublishedAtFreshness() {
+        let now = Date(timeIntervalSince1970: 1_777_800_000)
+        let future = now.addingTimeInterval(60 * 60 * 24 * 10)
+        let items = [
+            item(title: "Future general note", topic: .generalFallback, fetchedAt: future),
+            item(title: "AI medical workflow", topic: .medicalHealth, fetchedAt: now)
+        ]
+        let ranker = ContentRanker()
+
+        let ranked = ranker.rank(items, forTags: ["AI"], now: now)
+
+        XCTAssertEqual(ranked.first?.title, "AI medical workflow")
     }
 
     private func item(title: String, topic: NewsTopic, fetchedAt: Date) -> ContentItem {
