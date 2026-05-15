@@ -2,7 +2,7 @@ import Foundation
 
 public enum LicenseState: Equatable, Codable, Sendable {
     case free
-    case pro
+    case pro(provider: String, lastVerifiedAt: Date?)
 
     public var isPro: Bool {
         if case .pro = self { return true }

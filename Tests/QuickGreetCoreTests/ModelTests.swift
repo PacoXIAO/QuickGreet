@@ -31,6 +31,6 @@ final class ModelTests: XCTestCase {
 
     func testFreeLicenseLimitsEnabledContactsToTen() {
         XCTAssertEqual(LicenseState.free.enabledContactLimit, 10)
-        XCTAssertNil(LicenseState.pro.enabledContactLimit)
+        XCTAssertNil(LicenseState.pro(provider: "local", lastVerifiedAt: nil).enabledContactLimit)
     }
 }
