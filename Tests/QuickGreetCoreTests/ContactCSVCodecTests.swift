@@ -28,4 +28,46 @@ final class ContactCSVCodecTests: XCTestCase {
         XCTAssertTrue(csv.contains("name,category,tags,weight,language,notes,enabled"))
         XCTAssertTrue(csv.contains("李四,客户,科技,8,zh-Hans,备注,true"))
     }
+
+    func testRoundTripsNotesWithCommaNewlineAndQuotes() throws {
+        let contact = Contact(
+            fullName: "王五",
+            surname: "王",
+            category: "朋友",
+            tags: ["AI", "上海"],
+            weight: 7,
+            notes: "大学同学, said \"hi\"\nsecond line"
+        )
+        let codec = ContactCSVCodec()
+
+        let csv = try codec.encode([contact])
+        let decoded = try codec.decode(csv)
+
+        XCTAssertEqual(decoded.count, 1)
+        XCTAssertEqual(decoded[0].notes, contact.notes)
+    }
+
+    func testDecodeInvalidWeightThrowsExplicitError() {
+        let csv = """
+        name,category,tags,weight,language,notes,enabled
+        张三,朋友,AI,abc,zh-Hans,备注,true
+        """
+        let codec = ContactCSVCodec()
+
+        XCTAssertThrowsError(try codec.decode(csv)) { error in
+            XCTAssertEqual(error as? ContactCSVError, .invalidWeight(line: 2, value: "abc"))
+        }
+    }
+
+    func testDecodeInvalidEnabledThrowsExplicitError() {
+        let csv = """
+        name,category,tags,weight,language,notes,enabled
+        张三,朋友,AI,5,zh-Hans,备注,maybe
+        """
+        let codec = ContactCSVCodec()
+
+        XCTAssertThrowsError(try codec.decode(csv)) { error in
+            XCTAssertEqual(error as? ContactCSVError, .invalidEnabled(line: 2, value: "maybe"))
+        }
+    }
 }
