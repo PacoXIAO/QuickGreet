@@ -17,6 +17,6 @@ public struct Greeting: Equatable, Sendable {
     }
 }
 
-public protocol GreetingGenerating: Sendable {
+public protocol LocalGreetingGenerating: Sendable {
     func generate(contact: Contact, content: ContentItem?) -> Greeting
 }
