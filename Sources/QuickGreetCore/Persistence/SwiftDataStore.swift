@@ -22,7 +22,13 @@ public final class SwiftDataStore: DataStore, @unchecked Sendable {
     }
 
     public func fetchContacts() throws -> [Contact] {
-        try context().fetch(FetchDescriptor<StoredContact>()).map(\.contact)
+        let descriptor = FetchDescriptor<StoredContact>(
+            sortBy: [
+                SortDescriptor(\.createdAt),
+                SortDescriptor(\.fullName)
+            ]
+        )
+        return try context().fetch(descriptor).map(\.contact)
     }
 
     public func saveContact(_ contact: Contact) throws {
@@ -38,6 +44,7 @@ public final class SwiftDataStore: DataStore, @unchecked Sendable {
             existing.languageCode = contact.languageCode
             existing.notes = contact.notes
             existing.isEnabled = contact.isEnabled
+            existing.createdAt = contact.createdAt
             existing.updatedAt = contact.updatedAt
         } else {
             ctx.insert(StoredContact(contact: contact))
@@ -55,7 +62,10 @@ public final class SwiftDataStore: DataStore, @unchecked Sendable {
     }
 
     public func fetchInteractionLogs() throws -> [InteractionLog] {
-        try context().fetch(FetchDescriptor<StoredInteractionLog>()).map(\.log)
+        let descriptor = FetchDescriptor<StoredInteractionLog>(
+            sortBy: [SortDescriptor(\.timestamp)]
+        )
+        return try context().fetch(descriptor).map(\.log)
     }
 
     public func saveInteraction(_ log: InteractionLog) throws {
@@ -65,12 +75,17 @@ public final class SwiftDataStore: DataStore, @unchecked Sendable {
     }
 
     public func fetchContentCache() throws -> [ContentItem] {
-        try context().fetch(FetchDescriptor<StoredContentItem>()).map(\.item)
+        let descriptor = FetchDescriptor<StoredContentItem>(
+            sortBy: [SortDescriptor(\.fetchedAt, order: .reverse)]
+        )
+        return try context().fetch(descriptor).map(\.item)
     }
 
     public func replaceContentCache(_ items: [ContentItem]) throws {
-        try clearDailyCache()
         let ctx = context()
+        for item in try ctx.fetch(FetchDescriptor<StoredContentItem>()) {
+            ctx.delete(item)
+        }
         items.forEach { ctx.insert(StoredContentItem(item: $0)) }
         try ctx.save()
     }
@@ -84,16 +99,62 @@ public final class SwiftDataStore: DataStore, @unchecked Sendable {
     }
 
     public func fetchNewsSources() throws -> [NewsSource] {
-        try context().fetch(FetchDescriptor<StoredNewsSource>()).compactMap(\.source)
+        let descriptor = FetchDescriptor<StoredNewsSource>(
+            sortBy: [
+                SortDescriptor(\.createdAt),
+                SortDescriptor(\.name)
+            ]
+        )
+        return try context().fetch(descriptor).compactMap(\.source)
     }
 
     public func saveNewsSource(_ source: NewsSource) throws {
         let ctx = context()
-        ctx.insert(StoredNewsSource(source: source))
+        let id = source.id
+        let descriptor = FetchDescriptor<StoredNewsSource>(predicate: #Predicate { $0.id == id })
+        let existing = try ctx.fetch(descriptor).first ?? existingNewsSource(matching: source.url, in: ctx)
+        if let existing {
+            existing.name = source.name
+            existing.urlString = source.url.absoluteString
+            existing.topicRawValue = source.topic.rawValue
+            existing.isEnabled = source.isEnabled
+            existing.createdAt = source.createdAt
+            existing.updatedAt = source.updatedAt
+        } else {
+            ctx.insert(StoredNewsSource(source: source))
+        }
         try ctx.save()
     }
 
     private func context() -> ModelContext {
         ModelContext(container)
+    }
+
+    private func existingNewsSource(matching url: URL, in context: ModelContext) throws -> StoredNewsSource? {
+        let normalizedURL = Self.normalizedURLString(url)
+        return try context.fetch(FetchDescriptor<StoredNewsSource>()).first {
+            guard let url = URL(string: $0.urlString) else { return false }
+            return Self.normalizedURLString(url) == normalizedURL
+        }
+    }
+
+    private static func normalizedURLString(_ url: URL) -> String {
+        guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+            return url.absoluteString.lowercased()
+        }
+
+        components.scheme = components.scheme?.lowercased()
+        components.host = components.host?.lowercased()
+        if components.scheme == "http", components.port == 80 {
+            components.port = nil
+        } else if components.scheme == "https", components.port == 443 {
+            components.port = nil
+        }
+
+        while components.path.count > 1 && components.path.hasSuffix("/") {
+            components.path.removeLast()
+        }
+
+        return components.string ?? url.absoluteString.lowercased()
     }
 }
