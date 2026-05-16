@@ -24,6 +24,7 @@ final class AppState {
     @ObservationIgnored private let apiKeyStore: any APIKeyStoring
     @ObservationIgnored private let modelProvider: any ModelGreetingProviding
     @ObservationIgnored private let promptBuilder: PromptBuilder
+    @ObservationIgnored private let feedFetcher: any FeedFetching
 
     var cards: [Card] = []
     var contacts: [Contact] = []
@@ -39,7 +40,8 @@ final class AppState {
         licenseGate: LicenseGate,
         apiKeyStore: any APIKeyStoring,
         modelProvider: any ModelGreetingProviding = DisabledModelGreetingProvider(),
-        promptBuilder: PromptBuilder = PromptBuilder()
+        promptBuilder: PromptBuilder = PromptBuilder(),
+        feedFetcher: any FeedFetching = URLSessionFeedFetcher()
     ) {
         self.store = store
         self.picker = picker
@@ -48,6 +50,7 @@ final class AppState {
         self.apiKeyStore = apiKeyStore
         self.modelProvider = modelProvider
         self.promptBuilder = promptBuilder
+        self.feedFetcher = feedFetcher
         reload()
         refreshCards()
     }
@@ -78,6 +81,41 @@ final class AppState {
             errorMessage = nil
         } catch {
             errorMessage = "生成推荐失败"
+        }
+    }
+
+    func refreshContentCache() {
+        Task {
+            do {
+                let storedSources = try store.fetchNewsSources()
+                let sources = storedSources.isEmpty ? BuiltInNewsSources.defaults : storedSources.filter(\.isEnabled)
+                let now = Date()
+                var fetchedItems: [ContentItem] = []
+
+                for source in sources {
+                    do {
+                        fetchedItems += try await feedFetcher.fetch(source: source, fetchedAt: now)
+                    } catch {
+                        continue
+                    }
+                }
+
+                guard !fetchedItems.isEmpty else {
+                    errorMessage = "新闻刷新失败，已使用本地模板"
+                    refreshCards()
+                    return
+                }
+
+                let pipeline = ContentPipeline(filter: SensitiveTopicFilter(), ranker: ContentRanker())
+                let tags = contacts.flatMap(\.tags)
+                let preparedItems = pipeline.prepare(fetchedItems, tags: tags, now: now)
+                try store.replaceContentCache(preparedItems)
+                refreshCards()
+                errorMessage = nil
+            } catch {
+                errorMessage = "新闻刷新失败，已使用本地模板"
+                refreshCards()
+            }
         }
     }
 

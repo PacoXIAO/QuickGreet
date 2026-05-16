@@ -34,6 +34,14 @@ struct NewsSourceEditorView: View {
                     Button("清空") {
                         resetDraft()
                     }
+
+                    Spacer()
+
+                    Button {
+                        appState.refreshContentCache()
+                    } label: {
+                        Label("刷新内容", systemImage: "arrow.clockwise")
+                    }
                 }
             }
             .formStyle(.grouped)
@@ -77,11 +85,11 @@ struct NewsSourceEditorView: View {
     }
 
     private var canSave: Bool {
-        !draftName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && URL(string: draftURL) != nil
+        !draftName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && validFeedURL != nil
     }
 
     private func saveDraft() {
-        guard let url = URL(string: draftURL) else { return }
+        guard let url = validFeedURL else { return }
         let now = Date()
         let source = NewsSource(
             id: editingID ?? UUID(),
@@ -111,6 +119,18 @@ struct NewsSourceEditorView: View {
         draftURL = ""
         draftTopic = .technology
         draftEnabled = true
+    }
+
+    private var validFeedURL: URL? {
+        let trimmed = draftURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: trimmed),
+              let scheme = url.scheme?.lowercased(),
+              ["http", "https"].contains(scheme),
+              url.host != nil else {
+            return nil
+        }
+
+        return url
     }
 
     private func label(for topic: NewsTopic) -> String {
