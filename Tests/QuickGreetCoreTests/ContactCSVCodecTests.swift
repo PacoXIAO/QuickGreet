@@ -59,6 +59,30 @@ final class ContactCSVCodecTests: XCTestCase {
         }
     }
 
+    func testDecodeZeroWeightThrowsExplicitError() {
+        let csv = """
+        name,category,tags,weight,language,notes,enabled
+        张三,朋友,AI,0,zh-Hans,备注,true
+        """
+        let codec = ContactCSVCodec()
+
+        XCTAssertThrowsError(try codec.decode(csv)) { error in
+            XCTAssertEqual(error as? ContactCSVError, .invalidWeight(line: 2, value: "0"))
+        }
+    }
+
+    func testDecodeWeightAboveTenThrowsExplicitError() {
+        let csv = """
+        name,category,tags,weight,language,notes,enabled
+        张三,朋友,AI,99,zh-Hans,备注,true
+        """
+        let codec = ContactCSVCodec()
+
+        XCTAssertThrowsError(try codec.decode(csv)) { error in
+            XCTAssertEqual(error as? ContactCSVError, .invalidWeight(line: 2, value: "99"))
+        }
+    }
+
     func testDecodeInvalidEnabledThrowsExplicitError() {
         let csv = """
         name,category,tags,weight,language,notes,enabled

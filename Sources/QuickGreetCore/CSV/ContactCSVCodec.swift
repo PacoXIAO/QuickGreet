@@ -25,6 +25,9 @@ public struct ContactCSVCodec: Sendable {
             guard let weight = Int(columns[3]) else {
                 throw ContactCSVError.invalidWeight(line: line, value: columns[3])
             }
+            guard 1...10 ~= weight else {
+                throw ContactCSVError.invalidWeight(line: line, value: columns[3])
+            }
             guard let isEnabled = parseEnabled(columns[6]) else {
                 throw ContactCSVError.invalidEnabled(line: line, value: columns[6])
             }
