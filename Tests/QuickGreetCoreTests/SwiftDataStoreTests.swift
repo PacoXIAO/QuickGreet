@@ -133,15 +133,60 @@ final class SwiftDataStoreTests: XCTestCase {
         XCTAssertEqual(try store.fetchContentCache().map(\.title), ["Newer", "Older"])
     }
 
-    private func contentItem(title: String, fetchedAt: Date) -> ContentItem {
+    func testFetchContentCacheBreaksFetchedAtTiesDeterministically() throws {
+        let store = try SwiftDataStore.inMemory()
+        let fetchedAt = Date(timeIntervalSince1970: 1_000)
+        let laterPublishedAt = Date(timeIntervalSince1970: 900)
+        let earlierPublishedAt = Date(timeIntervalSince1970: 800)
+        let highID = UUID(uuidString: "00000000-0000-0000-0000-000000000009")!
+        let lowID = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
+        let betaID = UUID(uuidString: "00000000-0000-0000-0000-000000000002")!
+        let nilID = UUID(uuidString: "00000000-0000-0000-0000-000000000000")!
+        let laterPublished = contentItem(
+            id: UUID(uuidString: "00000000-0000-0000-0000-000000000010")!,
+            title: "Later",
+            fetchedAt: fetchedAt,
+            publishedAt: laterPublishedAt
+        )
+        let alphaHighID = contentItem(id: highID, title: "Alpha", fetchedAt: fetchedAt, publishedAt: earlierPublishedAt)
+        let alphaLowID = contentItem(id: lowID, title: "Alpha", fetchedAt: fetchedAt, publishedAt: earlierPublishedAt)
+        let beta = contentItem(id: betaID, title: "Beta", fetchedAt: fetchedAt, publishedAt: earlierPublishedAt)
+        let nilPublished = ContentItem(
+            id: nilID,
+            title: "Nil",
+            summary: "Nil summary",
+            sourceName: "Example",
+            sourceURL: URL(string: "https://example.com/Nil")!,
+            topic: .technology,
+            sourceType: .news,
+            publishedAt: nil,
+            fetchedAt: fetchedAt,
+            expiresAt: fetchedAt.addingTimeInterval(86_400)
+        )
+
+        try store.replaceContentCache([nilPublished, alphaHighID, beta, laterPublished, alphaLowID])
+
+        XCTAssertEqual(
+            try store.fetchContentCache().map(\.id),
+            [laterPublished.id, lowID, highID, betaID, nilID]
+        )
+    }
+
+    private func contentItem(
+        id: UUID = UUID(),
+        title: String,
+        fetchedAt: Date,
+        publishedAt: Date? = nil
+    ) -> ContentItem {
         ContentItem(
+            id: id,
             title: title,
             summary: "\(title) summary",
             sourceName: "Example",
             sourceURL: URL(string: "https://example.com/\(title)")!,
             topic: .technology,
             sourceType: .news,
-            publishedAt: fetchedAt,
+            publishedAt: publishedAt ?? fetchedAt,
             fetchedAt: fetchedAt,
             expiresAt: fetchedAt.addingTimeInterval(86_400)
         )

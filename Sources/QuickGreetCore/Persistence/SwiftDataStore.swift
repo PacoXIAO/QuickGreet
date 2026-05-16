@@ -78,7 +78,9 @@ public final class SwiftDataStore: DataStore, @unchecked Sendable {
         let descriptor = FetchDescriptor<StoredContentItem>(
             sortBy: [SortDescriptor(\.fetchedAt, order: .reverse)]
         )
-        return try context().fetch(descriptor).map(\.item)
+        return try context().fetch(descriptor)
+            .map(\.item)
+            .sorted(by: Self.contentCacheOrder)
     }
 
     public func replaceContentCache(_ items: [ContentItem]) throws {
@@ -156,5 +158,28 @@ public final class SwiftDataStore: DataStore, @unchecked Sendable {
         }
 
         return components.string ?? url.absoluteString.lowercased()
+    }
+
+    private static func contentCacheOrder(_ lhs: ContentItem, _ rhs: ContentItem) -> Bool {
+        if lhs.fetchedAt != rhs.fetchedAt {
+            return lhs.fetchedAt > rhs.fetchedAt
+        }
+
+        switch (lhs.publishedAt, rhs.publishedAt) {
+        case let (lhsDate?, rhsDate?) where lhsDate != rhsDate:
+            return lhsDate > rhsDate
+        case (_?, nil):
+            return true
+        case (nil, _?):
+            return false
+        default:
+            break
+        }
+
+        if lhs.title != rhs.title {
+            return lhs.title < rhs.title
+        }
+
+        return lhs.id.uuidString < rhs.id.uuidString
     }
 }
