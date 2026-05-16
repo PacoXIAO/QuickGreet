@@ -9,9 +9,11 @@ public protocol APIKeyStoring: Sendable {
 
 public enum APIKeyStoreError: Error {
     case keychainStatus(OSStatus)
+    case unexpectedItemData
+    case invalidStoredString
 }
 
-public final class KeychainAPIKeyStore: APIKeyStoring, @unchecked Sendable {
+public final class KeychainAPIKeyStore: APIKeyStoring, Sendable {
     private let service: String
     private let account: String
 
@@ -29,17 +31,29 @@ public final class KeychainAPIKeyStore: APIKeyStoring, @unchecked Sendable {
         let status = SecItemCopyMatching(query as CFDictionary, &result)
         if status == errSecItemNotFound { return nil }
         guard status == errSecSuccess else { throw APIKeyStoreError.keychainStatus(status) }
-        guard let data = result as? Data else { return nil }
-        return String(data: data, encoding: .utf8)
+        guard let data = result as? Data else { throw APIKeyStoreError.unexpectedItemData }
+        guard let string = String(data: data, encoding: .utf8) else {
+            throw APIKeyStoreError.invalidStoredString
+        }
+        return string
     }
 
     public func saveAPIKey(_ key: String) throws {
-        try deleteAPIKey()
+        let attributesToUpdate: [String: Any] = [
+            kSecValueData as String: Data(key.utf8),
+            kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        ]
+        let updateStatus = SecItemUpdate(baseQuery() as CFDictionary, attributesToUpdate as CFDictionary)
+        if updateStatus == errSecSuccess { return }
+        guard updateStatus == errSecItemNotFound else {
+            throw APIKeyStoreError.keychainStatus(updateStatus)
+        }
+
         var query = baseQuery()
         query[kSecValueData as String] = Data(key.utf8)
-        query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        let status = SecItemAdd(query as CFDictionary, nil)
-        guard status == errSecSuccess else { throw APIKeyStoreError.keychainStatus(status) }
+        query[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        let addStatus = SecItemAdd(query as CFDictionary, nil)
+        guard addStatus == errSecSuccess else { throw APIKeyStoreError.keychainStatus(addStatus) }
     }
 
     public func deleteAPIKey() throws {
