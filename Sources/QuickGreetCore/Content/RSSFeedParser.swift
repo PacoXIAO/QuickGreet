@@ -2,6 +2,7 @@ import Foundation
 
 public enum RSSFeedParserError: Error {
     case invalidEncoding
+    case malformedXML
 }
 
 public struct RSSFeedParser: Sendable {
@@ -13,62 +14,158 @@ public struct RSSFeedParser: Sendable {
         topic: NewsTopic,
         fetchedAt: Date
     ) throws -> [ContentItem] {
-        guard let xml = String(data: data, encoding: .utf8) else {
-            throw RSSFeedParserError.invalidEncoding
+        let delegate = RSSFeedXMLParserDelegate()
+        let parser = XMLParser(data: data)
+        parser.delegate = delegate
+        parser.shouldResolveExternalEntities = false
+
+        guard parser.parse() else {
+            throw RSSFeedParserError.malformedXML
         }
 
-        return blocks(named: "item", in: xml).compactMap { block in
-            guard let title = value(named: "title", in: block), !title.isEmpty else { return nil }
-            let description = value(named: "description", in: block) ?? ""
-            let link = value(named: "link", in: block).flatMap(URL.init(string:))
-            let published = value(named: "pubDate", in: block).flatMap(Self.rfc822.date(from:))
+        return delegate.items.compactMap { item in
+            let title = item.title.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !title.isEmpty else { return nil }
+
             return ContentItem(
-                title: decodeEntities(title),
-                summary: decodeEntities(description),
+                title: title,
+                summary: item.description.trimmingCharacters(in: .whitespacesAndNewlines),
                 sourceName: sourceName,
-                sourceURL: link,
+                sourceURL: Self.validHTTPURL(from: item.link),
                 topic: topic,
                 sourceType: .news,
-                publishedAt: published,
+                publishedAt: Self.parseRSSDate(item.pubDate),
                 fetchedAt: fetchedAt,
-                expiresAt: Calendar.current.date(byAdding: .day, value: 1, to: fetchedAt) ?? fetchedAt.addingTimeInterval(86400)
+                expiresAt: fetchedAt.addingTimeInterval(86400)
             )
         }
     }
 
-    private func blocks(named name: String, in xml: String) -> [String] {
-        let pattern = "<\(name)[^>]*>(.*?)</\(name)>"
-        return matches(pattern: pattern, in: xml)
-    }
-
-    private func value(named name: String, in xml: String) -> String? {
-        let pattern = "<\(name)[^>]*>(.*?)</\(name)>"
-        return matches(pattern: pattern, in: xml).first?.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    private func matches(pattern: String, in text: String) -> [String] {
-        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.dotMatchesLineSeparators, .caseInsensitive]) else {
-            return []
+    private static func validHTTPURL(from value: String) -> URL? {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: trimmed),
+              let scheme = url.scheme?.lowercased(),
+              ["http", "https"].contains(scheme),
+              url.host != nil else {
+            return nil
         }
-        let range = NSRange(text.startIndex..<text.endIndex, in: text)
-        return regex.matches(in: text, range: range).compactMap { match in
-            guard let range = Range(match.range(at: 1), in: text) else { return nil }
-            return String(text[range])
+
+        return url
+    }
+
+    private static func parseRSSDate(_ value: String) -> Date? {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            return nil
+        }
+
+        let formats = [
+            "EEE, dd MMM yyyy HH:mm:ss zzz",
+            "dd MMM yyyy HH:mm:ss zzz",
+            "EEE, dd MMM yyyy HH:mm zzz",
+            "EEE, dd MMM yyyy HH:mm:ss Z"
+        ]
+
+        for format in formats {
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.timeZone = TimeZone(secondsFromGMT: 0)
+            formatter.dateFormat = format
+
+            if let date = formatter.date(from: trimmed) {
+                return date
+            }
+        }
+
+        return nil
+    }
+}
+
+private struct ParsedRSSItem {
+    var title = ""
+    var description = ""
+    var link = ""
+    var pubDate = ""
+}
+
+private final class RSSFeedXMLParserDelegate: NSObject, XMLParserDelegate {
+    private(set) var items: [ParsedRSSItem] = []
+
+    private var currentItem: ParsedRSSItem?
+    private var currentElement: String?
+
+    func parser(
+        _ parser: XMLParser,
+        didStartElement elementName: String,
+        namespaceURI: String?,
+        qualifiedName qName: String?,
+        attributes attributeDict: [String: String] = [:]
+    ) {
+        let name = elementName.lowercased()
+
+        if name == "item" {
+            currentItem = ParsedRSSItem()
+            currentElement = nil
+            return
+        }
+
+        guard currentItem != nil, ["title", "description", "link", "pubdate"].contains(name) else {
+            return
+        }
+
+        currentElement = name
+    }
+
+    func parser(_ parser: XMLParser, foundCharacters string: String) {
+        append(string)
+    }
+
+    func parser(_ parser: XMLParser, foundCDATA CDATABlock: Data) {
+        guard let value = String(data: CDATABlock, encoding: .utf8) else {
+            return
+        }
+
+        append(value)
+    }
+
+    func parser(
+        _ parser: XMLParser,
+        didEndElement elementName: String,
+        namespaceURI: String?,
+        qualifiedName qName: String?
+    ) {
+        let name = elementName.lowercased()
+
+        if name == "item" {
+            if let item = currentItem {
+                items.append(item)
+            }
+            currentItem = nil
+            currentElement = nil
+            return
+        }
+
+        if name == currentElement {
+            currentElement = nil
         }
     }
 
-    private func decodeEntities(_ value: String) -> String {
-        value
-            .replacingOccurrences(of: "&amp;", with: "&")
-            .replacingOccurrences(of: "&lt;", with: "<")
-            .replacingOccurrences(of: "&gt;", with: ">")
-            .replacingOccurrences(of: "&quot;", with: "\"")
-    }
+    private func append(_ value: String) {
+        guard let currentElement else {
+            return
+        }
 
-    private static let rfc822: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
-        return formatter
-    }()
+        switch currentElement {
+        case "title":
+            currentItem?.title += value
+        case "description":
+            currentItem?.description += value
+        case "link":
+            currentItem?.link += value
+        case "pubdate":
+            currentItem?.pubDate += value
+        default:
+            break
+        }
+    }
 }
