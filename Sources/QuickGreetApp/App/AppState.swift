@@ -22,6 +22,8 @@ final class AppState {
     @ObservationIgnored private let templateEngine: any LocalGreetingGenerating
     @ObservationIgnored private let licenseGate: LicenseGate
     @ObservationIgnored private let apiKeyStore: any APIKeyStoring
+    @ObservationIgnored private let modelProvider: any ModelGreetingProviding
+    @ObservationIgnored private let promptBuilder: PromptBuilder
 
     var cards: [Card] = []
     var contacts: [Contact] = []
@@ -35,13 +37,17 @@ final class AppState {
         picker: ContactPicker,
         templateEngine: any LocalGreetingGenerating,
         licenseGate: LicenseGate,
-        apiKeyStore: any APIKeyStoring
+        apiKeyStore: any APIKeyStoring,
+        modelProvider: any ModelGreetingProviding = DisabledModelGreetingProvider(),
+        promptBuilder: PromptBuilder = PromptBuilder()
     ) {
         self.store = store
         self.picker = picker
         self.templateEngine = templateEngine
         self.licenseGate = licenseGate
         self.apiKeyStore = apiKeyStore
+        self.modelProvider = modelProvider
+        self.promptBuilder = promptBuilder
         reload()
         refreshCards()
     }
