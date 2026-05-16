@@ -69,16 +69,6 @@ final class AppState {
             cards = picked.map { contact in
                 Card(contact: contact, greeting: templateEngine.generate(contact: contact, content: content))
             }
-            for card in cards {
-                try store.saveInteraction(
-                    InteractionLog(
-                        contactID: card.contact.id,
-                        action: .shown,
-                        includedLink: false,
-                        contentSourceType: card.greeting.sourceType
-                    )
-                )
-            }
             errorMessage = nil
         } catch {
             errorMessage = "生成推荐失败"
@@ -129,12 +119,13 @@ final class AppState {
         }
     }
 
-    func saveContact(_ contact: Contact) {
+    @discardableResult
+    func saveContact(_ contact: Contact) -> Bool {
         var next = contacts.filter { $0.id != contact.id }
         next.append(contact)
-        guard licenseGate.canEnableContacts(next, license: license) else {
+        guard canSaveContactChange(nextContacts: next) else {
             errorMessage = "免费版最多启用 10 个联系人"
-            return
+            return false
         }
 
         do {
@@ -143,8 +134,10 @@ final class AppState {
             try store.saveContact(updated)
             reload()
             refreshCards()
+            return true
         } catch {
             errorMessage = "保存联系人失败"
+            return false
         }
     }
 
@@ -158,14 +151,17 @@ final class AppState {
         }
     }
 
-    func saveNewsSource(_ source: NewsSource) {
+    @discardableResult
+    func saveNewsSource(_ source: NewsSource) -> Bool {
         do {
             var updated = source
             updated.updatedAt = Date()
             try store.saveNewsSource(updated)
             reload()
+            return true
         } catch {
             errorMessage = "保存新闻源失败"
+            return false
         }
     }
 
@@ -188,5 +184,17 @@ final class AppState {
         } catch {
             errorMessage = "保存 API Key 失败"
         }
+    }
+
+    private func canSaveContactChange(nextContacts: [Contact]) -> Bool {
+        guard !licenseGate.canEnableContacts(nextContacts, license: license),
+              let limit = license.enabledContactLimit
+        else {
+            return true
+        }
+
+        let currentEnabledCount = contacts.filter(\.isEnabled).count
+        let nextEnabledCount = nextContacts.filter(\.isEnabled).count
+        return nextEnabledCount <= limit || nextEnabledCount <= currentEnabledCount
     }
 }

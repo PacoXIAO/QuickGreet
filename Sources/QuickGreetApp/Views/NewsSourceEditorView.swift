@@ -92,8 +92,9 @@ struct NewsSourceEditorView: View {
             createdAt: now,
             updatedAt: now
         )
-        appState.saveNewsSource(source)
-        resetDraft()
+        if appState.saveNewsSource(source) {
+            resetDraft()
+        }
     }
 
     private func edit(_ source: NewsSource) {

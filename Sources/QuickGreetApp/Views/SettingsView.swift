@@ -6,16 +6,25 @@ struct SettingsView: View {
     @State private var draft = Contact(fullName: "", surname: "", category: "朋友", tags: [], weight: 5)
 
     var body: some View {
-        TabView {
-            contactsTab
-                .tabItem { Label("联系人", systemImage: "person.2") }
+        VStack(spacing: 0) {
+            if let error = appState.errorMessage {
+                Label(error, systemImage: "exclamationmark.triangle")
+                    .font(.caption)
+                    .foregroundStyle(.red)
+                    .padding([.top, .horizontal])
+            }
 
-            NewsSourceEditorView(appState: appState)
-                .padding()
-                .tabItem { Label("新闻源", systemImage: "newspaper") }
+            TabView {
+                contactsTab
+                    .tabItem { Label("联系人", systemImage: "person.2") }
 
-            licenseTab
-                .tabItem { Label("许可", systemImage: "key") }
+                NewsSourceEditorView(appState: appState)
+                    .padding()
+                    .tabItem { Label("新闻源", systemImage: "newspaper") }
+
+                licenseTab
+                    .tabItem { Label("许可", systemImage: "key") }
+            }
         }
         .frame(width: 720, height: 520)
         .task {
@@ -26,8 +35,9 @@ struct SettingsView: View {
     private var contactsTab: some View {
         VStack(alignment: .leading, spacing: 12) {
             ContactEditorView(contact: $draft) {
-                appState.saveContact(normalizedDraft())
-                draft = Contact(fullName: "", surname: "", category: "朋友", tags: [], weight: 5)
+                if appState.saveContact(normalizedDraft()) {
+                    draft = Contact(fullName: "", surname: "", category: "朋友", tags: [], weight: 5)
+                }
             }
 
             Divider()
