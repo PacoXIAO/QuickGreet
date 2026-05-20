@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct MenuBarPopoverView: View {
@@ -29,6 +30,14 @@ struct MenuBarPopoverView: View {
                 }
                 .buttonStyle(.borderless)
                 .help("设置")
+
+                Button {
+                    NSApp.terminate(nil)
+                } label: {
+                    Image(systemName: "power")
+                }
+                .buttonStyle(.borderless)
+                .help("退出 QuickGreet")
             }
 
             if let error = appState.errorMessage {
