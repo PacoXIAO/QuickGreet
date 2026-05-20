@@ -42,52 +42,62 @@ struct SettingsView: View {
 
             Divider()
 
-            List(appState.contacts) { contact in
-                HStack(alignment: .center, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(contact.fullName)
-                            .font(.headline)
-                        HStack(spacing: 6) {
-                            Text("\(contact.category) · 权重 \(contact.weight)")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-
-                            ForEach(Array(contact.tags.prefix(6).enumerated()), id: \.offset) { index, tag in
-                                TagChip(title: tag, color: tagColor(index))
-                            }
+            List {
+                ForEach(groupedContacts, id: \.category) { group in
+                    Section(group.category) {
+                        ForEach(group.contacts) { contact in
+                            contactRow(contact)
                         }
                     }
-
-                    Spacer()
-
-                    Toggle("启用", isOn: Binding(
-                        get: { contact.isEnabled },
-                        set: { isEnabled in
-                            var updated = contact
-                            updated.isEnabled = isEnabled
-                            appState.saveContact(updated)
-                        }
-                    ))
-                    .labelsHidden()
-
-                    Button {
-                        draft = contact
-                    } label: {
-                        Image(systemName: "pencil")
-                    }
-                    .help("编辑")
-
-                    Button(role: .destructive) {
-                        appState.deleteContact(contact)
-                    } label: {
-                        Image(systemName: "trash")
-                    }
-                    .help("删除")
                 }
-                .padding(.vertical, 4)
             }
         }
         .padding()
+    }
+
+    private func contactRow(_ contact: Contact) -> some View {
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(contact.fullName)
+                    .font(.headline)
+                HStack(spacing: 6) {
+                    Text("权重 \(contact.weight)")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    ForEach(Array(contact.tags.prefix(6).enumerated()), id: \.offset) { index, tag in
+                        TagChip(title: tag, color: tagColor(index))
+                    }
+                }
+            }
+
+            Spacer()
+
+            Toggle("启用", isOn: Binding(
+                get: { contact.isEnabled },
+                set: { isEnabled in
+                    var updated = contact
+                    updated.isEnabled = isEnabled
+                    appState.saveContact(updated)
+                }
+            ))
+            .labelsHidden()
+
+            Button {
+                draft = contact
+            } label: {
+                Image(systemName: "pencil")
+            }
+            .help("编辑")
+
+            Button(role: .destructive) {
+                appState.deleteContact(contact)
+            } label: {
+                Image(systemName: "trash")
+            }
+            .help("删除")
+        }
+        .padding(.vertical, 4)
     }
 
     private var modelAndLicenseTab: some View {
@@ -154,6 +164,26 @@ struct SettingsView: View {
         contact.notes = ""
         contact.languageCode = inferredLanguageCode(from: fullName)
         return contact
+    }
+
+    private var groupedContacts: [(category: String, contacts: [Contact])] {
+        let groups = Dictionary(grouping: appState.contacts) { contact in
+            let category = contact.category.trimmingCharacters(in: .whitespacesAndNewlines)
+            return category.isEmpty ? "未分类" : category
+        }
+
+        return groups.keys.sorted { $0.localizedStandardCompare($1) == .orderedAscending }.map { category in
+            let contacts = (groups[category] ?? []).sorted { lhs, rhs in
+                if lhs.isEnabled != rhs.isEnabled {
+                    return lhs.isEnabled && !rhs.isEnabled
+                }
+                if lhs.fullName != rhs.fullName {
+                    return lhs.fullName.localizedStandardCompare(rhs.fullName) == .orderedAscending
+                }
+                return lhs.createdAt < rhs.createdAt
+            }
+            return (category, contacts)
+        }
     }
 
     private func tagColor(_ index: Int) -> Color {

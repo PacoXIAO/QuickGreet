@@ -75,9 +75,12 @@ struct ContactCardView: View {
     }
 
     private var displayName: String {
-        if card.contact.surname.isEmpty {
-            return "联系人"
+        let fullName = card.contact.fullName.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !fullName.isEmpty {
+            return fullName
         }
-        return "\(card.contact.surname)好"
+
+        let surname = card.contact.surname.trimmingCharacters(in: .whitespacesAndNewlines)
+        return surname.isEmpty ? "联系人" : "\(surname)好"
     }
 }

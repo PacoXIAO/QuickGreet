@@ -68,9 +68,10 @@ struct MenuBarPopoverView: View {
                     .padding(.vertical, 1)
                 }
                 .frame(width: 360)
-                .frame(maxHeight: 420)
+                .frame(minHeight: 240, maxHeight: 420)
             }
         }
+        .frame(width: 384)
         .padding(12)
         .task {
             appState.reload()
