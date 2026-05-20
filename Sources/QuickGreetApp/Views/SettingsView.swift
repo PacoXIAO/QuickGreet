@@ -22,7 +22,7 @@ struct SettingsView: View {
                     .padding()
                     .tabItem { Label("新闻源", systemImage: "newspaper") }
 
-                licenseTab
+                modelAndLicenseTab
                     .tabItem { Label("许可", systemImage: "key") }
             }
         }
@@ -47,9 +47,15 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(contact.fullName)
                             .font(.headline)
-                        Text(contactSummary(contact))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                        HStack(spacing: 6) {
+                            Text("\(contact.category) · 权重 \(contact.weight)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+
+                            ForEach(Array(contact.tags.prefix(6).enumerated()), id: \.offset) { index, tag in
+                                TagChip(title: tag, color: tagColor(index))
+                            }
+                        }
                     }
 
                     Spacer()
@@ -84,30 +90,54 @@ struct SettingsView: View {
         .padding()
     }
 
-    private var licenseTab: some View {
+    private var modelAndLicenseTab: some View {
         Form {
-            LabeledContent("当前版本") {
-                Text(appState.license.isPro ? "Pro" : "Free")
-            }
+            Section("许可") {
+                LabeledContent("当前版本") {
+                    Text(appState.license.isPro ? "Pro" : "Free")
+                }
 
-            LabeledContent("联系人限制") {
-                if let limit = appState.license.enabledContactLimit {
-                    Text("最多启用 \(limit) 个")
-                } else {
-                    Text("不限")
+                LabeledContent("联系人限制") {
+                    if let limit = appState.license.enabledContactLimit {
+                        Text("最多启用 \(limit) 个")
+                    } else {
+                        Text("不限")
+                    }
                 }
             }
 
-            SecureField("模型 API Key", text: $appState.apiKey)
-            Button {
-                appState.saveAPIKey()
-            } label: {
-                Label("保存 API Key", systemImage: "key")
-            }
+            Section("模型生成") {
+                Picker("服务商", selection: $appState.modelProviderID) {
+                    ForEach(ModelProviderPreset.allCases) { preset in
+                        Text(preset.title).tag(preset.id)
+                    }
+                }
+                .onChange(of: appState.modelProviderID) { _, newValue in
+                    appState.applyModelProviderPreset(newValue)
+                }
 
-            Text("API Key 保存在 macOS Keychain。")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+                TextField("Base URL", text: $appState.modelBaseURL)
+                    .textFieldStyle(.roundedBorder)
+
+                TextField("模型名称", text: $appState.modelName)
+                    .textFieldStyle(.roundedBorder)
+
+                SecureField("API Key", text: $appState.apiKey)
+
+                HStack {
+                    Button {
+                        appState.saveModelSettings()
+                        appState.saveAPIKey()
+                    } label: {
+                        Label("保存模型设置", systemImage: "checkmark")
+                    }
+                    .buttonStyle(.borderedProminent)
+
+                    Text("API Key 存 Keychain，模型名称和地址只保存在本机。")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
         }
         .formStyle(.grouped)
         .padding()
@@ -121,11 +151,36 @@ struct SettingsView: View {
         contact.surname = surname.isEmpty ? String(fullName.prefix(1)) : surname
         contact.category = contact.category.trimmingCharacters(in: .whitespacesAndNewlines)
         contact.tags = contact.tags.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        contact.notes = ""
+        contact.languageCode = inferredLanguageCode(from: fullName)
         return contact
     }
 
-    private func contactSummary(_ contact: Contact) -> String {
-        let tags = contact.tags.isEmpty ? "无标签" : contact.tags.joined(separator: " · ")
-        return "\(contact.category) · \(tags) · 权重 \(contact.weight)"
+    private func tagColor(_ index: Int) -> Color {
+        let palette: [Color] = [.blue, .green, .orange, .purple, .pink, .teal]
+        return palette[index % palette.count]
+    }
+
+    private func inferredLanguageCode(from name: String) -> String {
+        name.unicodeScalars.contains { scalar in
+            (0x4E00...0x9FFF).contains(Int(scalar.value))
+        } ? "zh-Hans" : "en"
+    }
+}
+
+private struct TagChip: View {
+    let title: String
+    let color: Color
+
+    var body: some View {
+        Text(title)
+            .font(.caption2)
+            .fontWeight(.medium)
+            .lineLimit(1)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .foregroundStyle(color)
+            .background(color.opacity(0.14))
+            .clipShape(Capsule())
     }
 }

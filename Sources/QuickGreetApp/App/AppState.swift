@@ -32,6 +32,9 @@ final class AppState {
     var license: LicenseState = .free
     var errorMessage: String?
     var apiKey: String = ""
+    var modelProviderID: String = ModelProviderPreset.openAI.id
+    var modelBaseURL: String = ModelProviderPreset.openAI.baseURL
+    var modelName: String = ModelProviderPreset.openAI.defaultModel
 
     init(
         store: any DataStore,
@@ -51,6 +54,7 @@ final class AppState {
         self.modelProvider = modelProvider
         self.promptBuilder = promptBuilder
         self.feedFetcher = feedFetcher
+        loadModelSettings()
         reload()
         refreshCards()
     }
@@ -62,7 +66,7 @@ final class AppState {
     func reload() {
         do {
             contacts = try store.fetchContacts()
-            newsSources = try store.fetchNewsSources()
+            newsSources = try seededNewsSourcesIfNeeded()
             apiKey = try apiKeyStore.readAPIKey() ?? ""
             errorMessage = nil
         } catch {
@@ -230,6 +234,26 @@ final class AppState {
         }
     }
 
+    func applyModelProviderPreset(_ providerID: String) {
+        modelProviderID = providerID
+        guard let preset = ModelProviderPreset.preset(id: providerID), !preset.isCustom else {
+            return
+        }
+
+        modelBaseURL = preset.baseURL
+        modelName = preset.defaultModel
+    }
+
+    func saveModelSettings() {
+        let defaults = UserDefaults.standard
+        defaults.set(modelProviderID, forKey: ModelSettingsKey.providerID)
+        defaults.set(modelBaseURL.trimmingCharacters(in: .whitespacesAndNewlines), forKey: ModelSettingsKey.baseURL)
+        defaults.set(modelName.trimmingCharacters(in: .whitespacesAndNewlines), forKey: ModelSettingsKey.modelName)
+        modelBaseURL = defaults.string(forKey: ModelSettingsKey.baseURL) ?? modelBaseURL
+        modelName = defaults.string(forKey: ModelSettingsKey.modelName) ?? modelName
+        errorMessage = nil
+    }
+
     private func canSaveContactChange(nextContacts: [Contact]) -> Bool {
         guard !licenseGate.canEnableContacts(nextContacts, license: license),
               let limit = license.enabledContactLimit
@@ -241,4 +265,84 @@ final class AppState {
         let nextEnabledCount = nextContacts.filter(\.isEnabled).count
         return nextEnabledCount <= limit || nextEnabledCount <= currentEnabledCount
     }
+
+    private func loadModelSettings() {
+        let defaults = UserDefaults.standard
+        modelProviderID = defaults.string(forKey: ModelSettingsKey.providerID) ?? ModelProviderPreset.openAI.id
+        modelBaseURL = defaults.string(forKey: ModelSettingsKey.baseURL) ?? ModelProviderPreset.openAI.baseURL
+        modelName = defaults.string(forKey: ModelSettingsKey.modelName) ?? ModelProviderPreset.openAI.defaultModel
+    }
+
+    private func seededNewsSourcesIfNeeded() throws -> [NewsSource] {
+        let storedSources = try store.fetchNewsSources()
+        let storedURLs = Set(storedSources.map { normalizedURLString($0.url) })
+        let missingDefaults = BuiltInNewsSources.defaults.filter { !storedURLs.contains(normalizedURLString($0.url)) }
+        guard !missingDefaults.isEmpty else {
+            return storedSources
+        }
+
+        for source in missingDefaults {
+            try store.saveNewsSource(source)
+        }
+        return try store.fetchNewsSources()
+    }
+
+    private func normalizedURLString(_ url: URL) -> String {
+        url.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/")).lowercased()
+    }
+}
+
+enum ModelProviderPreset: String, CaseIterable, Identifiable {
+    case openAI
+    case deepSeek
+    case custom
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .openAI:
+            return "OpenAI"
+        case .deepSeek:
+            return "DeepSeek"
+        case .custom:
+            return "自定义"
+        }
+    }
+
+    var baseURL: String {
+        switch self {
+        case .openAI:
+            return "https://api.openai.com/v1"
+        case .deepSeek:
+            return "https://api.deepseek.com/v1"
+        case .custom:
+            return ""
+        }
+    }
+
+    var defaultModel: String {
+        switch self {
+        case .openAI:
+            return "gpt-5-mini"
+        case .deepSeek:
+            return "deepseek-chat"
+        case .custom:
+            return ""
+        }
+    }
+
+    var isCustom: Bool {
+        self == .custom
+    }
+
+    static func preset(id: String) -> ModelProviderPreset? {
+        allCases.first { $0.id == id }
+    }
+}
+
+private enum ModelSettingsKey {
+    static let providerID = "model.providerID"
+    static let baseURL = "model.baseURL"
+    static let modelName = "model.name"
 }

@@ -8,8 +8,8 @@ public enum BuiltInNewsSources {
             topic: .technology
         ),
         NewsSource(
-            name: "Nature News",
-            url: URL(string: "https://www.nature.com/nature.rss")!,
+            name: "ScienceDaily Top Health",
+            url: URL(string: "https://www.sciencedaily.com/rss/top/health.xml")!,
             topic: .medicalHealth
         ),
         NewsSource(
