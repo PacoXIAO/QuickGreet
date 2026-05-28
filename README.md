@@ -1,4 +1,10 @@
-# QuickGreet / 轻问候
+# QuickGreet / 轻问候 （人脉管理 关系维护 日现问候）
+
+[![Swift](https://img.shields.io/badge/Swift-5.9+-F05138?style=for-the-badge&logo=swift&logoColor=white)](https://www.swift.org/)
+[![macOS](https://img.shields.io/badge/macOS-14+-111111?style=for-the-badge&logo=apple&logoColor=white)](https://www.apple.com/macos/)
+[![SwiftPM](https://img.shields.io/badge/SwiftPM-supported-2E8B57?style=for-the-badge)](https://www.swift.org/package-manager/)
+[![License](https://img.shields.io/github/license/PacoXIAO/QuickGreet?style=for-the-badge&label=License)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/PacoXIAO/QuickGreet?style=for-the-badge&logo=github)](https://github.com/PacoXIAO/QuickGreet/stargazers)
 
 QuickGreet is a local-first macOS menu bar app for lightweight relationship maintenance. It helps you keep a small contact list, rotate contact cards, copy short greetings, and optionally generate greetings from user-provided model settings.
 
@@ -9,8 +15,7 @@ QuickGreet 是一款本地优先的 macOS 菜单栏应用，用于轻量维护�
 - Local contacts and outreach logs / 本地联系人与触达记录
 - Four built-in news sources / 内置 4 个新闻源
 - Local template greetings without a server / 无需服务器的本地模板问候
-- Optional model generation with API keys stored in macOS Keychain / 可选大模型生成，API Key 存入 macOS Keychain
-- Free and Pro licensing boundary / Free 与 Pro 授权边界
+- Optional model generation with API keys stored in macOS Keychain / 多个大模型生成，API Key 存入 macOS Keychain
 
 ## Privacy / 隐私
 
@@ -20,9 +25,9 @@ Contacts, notes, model settings, and interaction logs are stored locally. Contac
 
 ## Build / 构建
 
-Open-source builds compile as Free-only builds. The private Pro license validator is intentionally excluded from GitHub.
+Open-source builds compile as Free-only builds. 
 
-开源构建默认只能编译出 Free 版本。私有 Pro 许可证验证器会被刻意排除在 GitHub 仓库之外。
+开源构建默认只能编译出 Free 版本。
 
 ```sh
 swift test
@@ -30,52 +35,6 @@ swift build
 ./scripts/build-release-dmg.sh
 ```
 
-Owner-only Pro-capable release build:
+## Star History / 星标历史
 
-仅项目所有者使用的可升级 Pro 发布构建：
-
-```sh
-QUICKGREET_PRO_LICENSE=1 ./scripts/build-release-dmg.sh
-```
-
-The Pro build requires local ignored files under `Sources/QuickGreetCore/PrivateLicense/`. Without those files, the public source still builds, but license keys cannot unlock Pro.
-
-Pro 构建需要本地被忽略的 `Sources/QuickGreetCore/PrivateLicense/` 文件。没有这些文件时，公开源码仍可构建，但许可证密钥无法解锁 Pro。
-
-## Signing / 签名
-
-The DMG script defaults to local ad-hoc signing so it can produce a testable artifact without exposing Apple Developer credentials. For a public website release, build with your Developer ID certificate and notarize the app/DMG before publishing.
-
-DMG 脚本默认使用本地 ad-hoc 签名，方便在不暴露 Apple Developer 凭证的情况下生成可测试文件。正式挂到网站前，请使用 Developer ID 证书签名并完成 notarization。
-
-```sh
-CODE_SIGNING_ALLOWED=YES QUICKGREET_ISOLATED_HOME=0 QUICKGREET_PRO_LICENSE=1 ./scripts/build-release-dmg.sh
-xcrun notarytool submit dist/QuickGreet-*.dmg --keychain-profile YOUR_PROFILE --wait
-xcrun stapler staple dist/QuickGreet-*.dmg
-```
-
-## GitHub Sync / 同步到 GitHub
-
-```sh
-git remote add origin git@github.com:YOUR_NAME/QuickGreet.git
-git status
-git add .
-git commit -m "Prepare QuickGreet release"
-git push -u origin main
-```
-
-Before pushing, confirm that `dist/`, `Private/`, `Sources/QuickGreetCore/PrivateLicense/`, `.build/`, and Xcode `xcuserdata/` files are not committed.
-
-推送前，请确认 `dist/`、`Private/`、`Sources/QuickGreetCore/PrivateLicense/`、`.build/` 以及 Xcode 的 `xcuserdata/` 文件没有被提交。
-
-## GitHub Release / 发布 DMG
-
-```sh
-git tag v1.0.0
-git push origin v1.0.0
-gh release create v1.0.0 dist/QuickGreet-*.dmg --title "QuickGreet v1.0.0" --notes "QuickGreet macOS release"
-```
-
-You can also upload the DMG from GitHub: Repository → Releases → Draft a new release → choose or create a tag → attach the DMG under binaries → Publish release.
-
-也可以在 GitHub 网页上传 DMG：进入仓库 → Releases → Draft a new release → 选择或创建 tag → 在附件区域上传 DMG → Publish release。
+[![Star History Chart](https://api.star-history.com/svg?repos=PacoXIAO/QuickGreet&type=Date)](https://www.star-history.com/#PacoXIAO/QuickGreet&Date)
