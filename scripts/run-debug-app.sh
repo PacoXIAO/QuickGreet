@@ -13,9 +13,11 @@ EXECUTABLE="$BIN_DIR/QuickGreetApp"
 APP_BUNDLE="$ROOT_DIR/.build/QuickGreetApp.app"
 CONTENTS_DIR="$APP_BUNDLE/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
+RESOURCES_DIR="$CONTENTS_DIR/Resources"
 
-mkdir -p "$MACOS_DIR"
+mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 cp -f "$EXECUTABLE" "$MACOS_DIR/QuickGreetApp"
+cp -f "$ROOT_DIR/Sources/QuickGreetApp/Resources/QuickGreetIcon.icns" "$RESOURCES_DIR/QuickGreetIcon.icns"
 
 cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -26,6 +28,8 @@ cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
     <string>QuickGreetApp</string>
     <key>CFBundleIdentifier</key>
     <string>dev.quickgreet.debug</string>
+    <key>CFBundleIconFile</key>
+    <string>QuickGreetIcon</string>
     <key>CFBundleName</key>
     <string>QuickGreet</string>
     <key>CFBundlePackageType</key>

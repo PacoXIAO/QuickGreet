@@ -1,0 +1,640 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000012FC4400000010001 /* QuickGreetApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000022FC4400000010001 /* QuickGreetApp.swift */; };
+		A10000032FC4400000010001 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000042FC4400000010001 /* AppDelegate.swift */; };
+		A10000052FC4400000010001 /* Bootstrap.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000062FC4400000010001 /* Bootstrap.swift */; };
+		A10000072FC4400000010001 /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000082FC4400000010001 /* AppState.swift */; };
+		A10000092FC4400000010001 /* ContactCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000A2FC4400000010001 /* ContactCardView.swift */; };
+		A100000B2FC4400000010001 /* ContactEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000C2FC4400000010001 /* ContactEditorView.swift */; };
+		A100000D2FC4400000010001 /* MenuBarPopoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A100000E2FC4400000010001 /* MenuBarPopoverView.swift */; };
+		A100000F2FC4400000010001 /* NewsSourceEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000102FC4400000010001 /* NewsSourceEditorView.swift */; };
+		A10000112FC4400000010001 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000122FC4400000010001 /* SettingsView.swift */; };
+		A10000152FC4400000010001 /* QuickGreetIcon.png in Resources */ = {isa = PBXBuildFile; fileRef = A10000162FC4400000010001 /* QuickGreetIcon.png */; };
+		A10000172FC4400000010001 /* QuickGreetIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = A10000182FC4400000010001 /* QuickGreetIcon.icns */; };
+		A10000192FC4400000010001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A100001A2FC4400000010001 /* Assets.xcassets */; };
+		A10000312FC4400000010001 /* QuickGreetCore in Frameworks */ = {isa = PBXBuildFile; productRef = A10000302FC4400000010001 /* QuickGreetCore */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		00D8C5112FC4286700284A90 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 00D8C4FB2FC4286500284A90 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 00D8C5022FC4286500284A90;
+			remoteInfo = QuickGreet;
+		};
+		00D8C51B2FC4286700284A90 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 00D8C4FB2FC4286500284A90 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 00D8C5022FC4286500284A90;
+			remoteInfo = QuickGreet;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		00D8C5032FC4286500284A90 /* QuickGreet.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = QuickGreet.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		00D8C5102FC4286700284A90 /* QuickGreetTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = QuickGreetTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		00D8C51A2FC4286700284A90 /* QuickGreetUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = QuickGreetUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000022FC4400000010001 /* QuickGreetApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Sources/QuickGreetApp/QuickGreetApp.swift; sourceTree = SOURCE_ROOT; };
+		A10000042FC4400000010001 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Sources/QuickGreetApp/App/AppDelegate.swift; sourceTree = SOURCE_ROOT; };
+		A10000062FC4400000010001 /* Bootstrap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Sources/QuickGreetApp/App/Bootstrap.swift; sourceTree = SOURCE_ROOT; };
+		A10000082FC4400000010001 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Sources/QuickGreetApp/App/AppState.swift; sourceTree = SOURCE_ROOT; };
+		A100000A2FC4400000010001 /* ContactCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Sources/QuickGreetApp/Views/ContactCardView.swift; sourceTree = SOURCE_ROOT; };
+		A100000C2FC4400000010001 /* ContactEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Sources/QuickGreetApp/Views/ContactEditorView.swift; sourceTree = SOURCE_ROOT; };
+		A100000E2FC4400000010001 /* MenuBarPopoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Sources/QuickGreetApp/Views/MenuBarPopoverView.swift; sourceTree = SOURCE_ROOT; };
+		A10000102FC4400000010001 /* NewsSourceEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Sources/QuickGreetApp/Views/NewsSourceEditorView.swift; sourceTree = SOURCE_ROOT; };
+		A10000122FC4400000010001 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../Sources/QuickGreetApp/Views/SettingsView.swift; sourceTree = SOURCE_ROOT; };
+		A10000162FC4400000010001 /* QuickGreetIcon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = ../Sources/QuickGreetApp/Resources/QuickGreetIcon.png; sourceTree = SOURCE_ROOT; };
+		A10000182FC4400000010001 /* QuickGreetIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = ../Sources/QuickGreetApp/Resources/QuickGreetIcon.icns; sourceTree = SOURCE_ROOT; };
+		A100001A2FC4400000010001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = QuickGreet/Assets.xcassets; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		00D8C5002FC4286500284A90 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000312FC4400000010001 /* QuickGreetCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00D8C50D2FC4286700284A90 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00D8C5172FC4286700284A90 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		00D8C4FA2FC4286500284A90 = {
+			isa = PBXGroup;
+			children = (
+				A10000202FC4400000010001 /* App Sources */,
+				A10000212FC4400000010001 /* Resources */,
+				00D8C5042FC4286500284A90 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A10000202FC4400000010001 /* App Sources */ = {
+			isa = PBXGroup;
+			children = (
+				A10000022FC4400000010001 /* QuickGreetApp.swift */,
+				A10000042FC4400000010001 /* AppDelegate.swift */,
+				A10000062FC4400000010001 /* Bootstrap.swift */,
+				A10000082FC4400000010001 /* AppState.swift */,
+				A100000A2FC4400000010001 /* ContactCardView.swift */,
+				A100000C2FC4400000010001 /* ContactEditorView.swift */,
+				A100000E2FC4400000010001 /* MenuBarPopoverView.swift */,
+				A10000102FC4400000010001 /* NewsSourceEditorView.swift */,
+				A10000122FC4400000010001 /* SettingsView.swift */,
+			);
+			name = "App Sources";
+			sourceTree = "<group>";
+		};
+		A10000212FC4400000010001 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				A100001A2FC4400000010001 /* Assets.xcassets */,
+				A10000162FC4400000010001 /* QuickGreetIcon.png */,
+				A10000182FC4400000010001 /* QuickGreetIcon.icns */,
+			);
+			name = Resources;
+			sourceTree = "<group>";
+		};
+		00D8C5042FC4286500284A90 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				00D8C5032FC4286500284A90 /* QuickGreet.app */,
+				00D8C5102FC4286700284A90 /* QuickGreetTests.xctest */,
+				00D8C51A2FC4286700284A90 /* QuickGreetUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		00D8C5022FC4286500284A90 /* QuickGreet */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 00D8C5242FC4286700284A90 /* Build configuration list for PBXNativeTarget "QuickGreet" */;
+			buildPhases = (
+				00D8C4FF2FC4286500284A90 /* Sources */,
+				00D8C5002FC4286500284A90 /* Frameworks */,
+				00D8C5012FC4286500284A90 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = QuickGreet;
+			packageProductDependencies = (
+				A10000302FC4400000010001 /* QuickGreetCore */,
+			);
+			productName = QuickGreet;
+			productReference = 00D8C5032FC4286500284A90 /* QuickGreet.app */;
+			productType = "com.apple.product-type.application";
+		};
+		00D8C50F2FC4286700284A90 /* QuickGreetTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 00D8C5272FC4286700284A90 /* Build configuration list for PBXNativeTarget "QuickGreetTests" */;
+			buildPhases = (
+				00D8C50C2FC4286700284A90 /* Sources */,
+				00D8C50D2FC4286700284A90 /* Frameworks */,
+				00D8C50E2FC4286700284A90 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				00D8C5122FC4286700284A90 /* PBXTargetDependency */,
+			);
+			name = QuickGreetTests;
+			packageProductDependencies = (
+			);
+			productName = QuickGreetTests;
+			productReference = 00D8C5102FC4286700284A90 /* QuickGreetTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		00D8C5192FC4286700284A90 /* QuickGreetUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 00D8C52A2FC4286700284A90 /* Build configuration list for PBXNativeTarget "QuickGreetUITests" */;
+			buildPhases = (
+				00D8C5162FC4286700284A90 /* Sources */,
+				00D8C5172FC4286700284A90 /* Frameworks */,
+				00D8C5182FC4286700284A90 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				00D8C51C2FC4286700284A90 /* PBXTargetDependency */,
+			);
+			name = QuickGreetUITests;
+			packageProductDependencies = (
+			);
+			productName = QuickGreetUITests;
+			productReference = 00D8C51A2FC4286700284A90 /* QuickGreetUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		00D8C4FB2FC4286500284A90 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2640;
+				LastUpgradeCheck = 2640;
+				TargetAttributes = {
+					00D8C5022FC4286500284A90 = {
+						CreatedOnToolsVersion = 26.4;
+					};
+					00D8C50F2FC4286700284A90 = {
+						CreatedOnToolsVersion = 26.4;
+						TestTargetID = 00D8C5022FC4286500284A90;
+					};
+					00D8C5192FC4286700284A90 = {
+						CreatedOnToolsVersion = 26.4;
+						TestTargetID = 00D8C5022FC4286500284A90;
+					};
+				};
+			};
+			buildConfigurationList = 00D8C4FE2FC4286500284A90 /* Build configuration list for PBXProject "QuickGreet" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 00D8C4FA2FC4286500284A90;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				00D8C5452FC4359600284A90 /* XCLocalSwiftPackageReference "../../QuickGreet" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 00D8C5042FC4286500284A90 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				00D8C5022FC4286500284A90 /* QuickGreet */,
+				00D8C50F2FC4286700284A90 /* QuickGreetTests */,
+				00D8C5192FC4286700284A90 /* QuickGreetUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		00D8C5012FC4286500284A90 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000192FC4400000010001 /* Assets.xcassets in Resources */,
+				A10000152FC4400000010001 /* QuickGreetIcon.png in Resources */,
+				A10000172FC4400000010001 /* QuickGreetIcon.icns in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00D8C50E2FC4286700284A90 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00D8C5182FC4286700284A90 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		00D8C4FF2FC4286500284A90 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000072FC4400000010001 /* AppState.swift in Sources */,
+				A10000032FC4400000010001 /* AppDelegate.swift in Sources */,
+				A10000052FC4400000010001 /* Bootstrap.swift in Sources */,
+				A10000092FC4400000010001 /* ContactCardView.swift in Sources */,
+				A100000B2FC4400000010001 /* ContactEditorView.swift in Sources */,
+				A10000012FC4400000010001 /* QuickGreetApp.swift in Sources */,
+				A100000D2FC4400000010001 /* MenuBarPopoverView.swift in Sources */,
+				A100000F2FC4400000010001 /* NewsSourceEditorView.swift in Sources */,
+				A10000112FC4400000010001 /* SettingsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00D8C50C2FC4286700284A90 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00D8C5162FC4286700284A90 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		00D8C5122FC4286700284A90 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 00D8C5022FC4286500284A90 /* QuickGreet */;
+			targetProxy = 00D8C5112FC4286700284A90 /* PBXContainerItemProxy */;
+		};
+		00D8C51C2FC4286700284A90 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 00D8C5022FC4286500284A90 /* QuickGreet */;
+			targetProxy = 00D8C51B2FC4286700284A90 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		00D8C5222FC4286700284A90 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = LBDX9HNK6Z;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		00D8C5232FC4286700284A90 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = LBDX9HNK6Z;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		00D8C5252FC4286700284A90 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = LBDX9HNK6Z;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_USER_SELECTED_FILES = readwrite;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.paco.QuickGreet;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		00D8C5262FC4286700284A90 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = LBDX9HNK6Z;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_USER_SELECTED_FILES = readwrite;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.paco.QuickGreet;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		00D8C5282FC4286700284A90 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = LBDX9HNK6Z;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.paco.QuickGreetTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/QuickGreet.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/QuickGreet";
+			};
+			name = Debug;
+		};
+		00D8C5292FC4286700284A90 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = LBDX9HNK6Z;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.paco.QuickGreetTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/QuickGreet.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/QuickGreet";
+			};
+			name = Release;
+		};
+		00D8C52B2FC4286700284A90 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = LBDX9HNK6Z;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.paco.QuickGreetUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = QuickGreet;
+			};
+			name = Debug;
+		};
+		00D8C52C2FC4286700284A90 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = LBDX9HNK6Z;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.paco.QuickGreetUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TEST_TARGET_NAME = QuickGreet;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		00D8C4FE2FC4286500284A90 /* Build configuration list for PBXProject "QuickGreet" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00D8C5222FC4286700284A90 /* Debug */,
+				00D8C5232FC4286700284A90 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		00D8C5242FC4286700284A90 /* Build configuration list for PBXNativeTarget "QuickGreet" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00D8C5252FC4286700284A90 /* Debug */,
+				00D8C5262FC4286700284A90 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		00D8C5272FC4286700284A90 /* Build configuration list for PBXNativeTarget "QuickGreetTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00D8C5282FC4286700284A90 /* Debug */,
+				00D8C5292FC4286700284A90 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		00D8C52A2FC4286700284A90 /* Build configuration list for PBXNativeTarget "QuickGreetUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00D8C52B2FC4286700284A90 /* Debug */,
+				00D8C52C2FC4286700284A90 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		00D8C5452FC4359600284A90 /* XCLocalSwiftPackageReference "../../QuickGreet" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../QuickGreet;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A10000302FC4400000010001 /* QuickGreetCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 00D8C5452FC4359600284A90 /* XCLocalSwiftPackageReference "../../QuickGreet" */;
+			productName = QuickGreetCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 00D8C4FB2FC4286500284A90 /* Project object */;
+}

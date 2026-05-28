@@ -11,4 +11,5 @@ public protocol DataStore: Sendable {
     func clearDailyCache() throws
     func fetchNewsSources() throws -> [NewsSource]
     func saveNewsSource(_ source: NewsSource) throws
+    func deleteNewsSource(id: UUID) throws
 }

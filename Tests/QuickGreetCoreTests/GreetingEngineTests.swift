@@ -19,9 +19,9 @@ final class GreetingEngineTests: XCTestCase {
 
         let greeting = engine.generate(contact: contact, content: content)
 
-        XCTAssertTrue(greeting.text.contains("张"))
         XCTAssertTrue(greeting.text.contains("看到"))
         XCTAssertTrue(greeting.text.contains("AI"))
+        XCTAssertFalse(greeting.text.hasPrefix("张好"))
         XCTAssertFalse(greeting.text.contains("万事如意"))
         XCTAssertEqual(greeting.link, URL(string: "https://example.com/ai-health"))
     }
@@ -32,7 +32,7 @@ final class GreetingEngineTests: XCTestCase {
 
         let greeting = engine.generate(contact: contact, content: nil)
 
-        XCTAssertTrue(greeting.text.contains("李"))
+        XCTAssertFalse(greeting.text.hasPrefix("李好"))
         XCTAssertFalse(greeting.text.isEmpty)
         XCTAssertNil(greeting.link)
     }
@@ -61,10 +61,10 @@ final class GreetingEngineTests: XCTestCase {
 
         let greeting = engine.generate(contact: contact, content: content)
 
-        XCTAssertTrue(greeting.text.contains("Alex"))
-        XCTAssertTrue(greeting.text.contains("saw"))
+        XCTAssertTrue(greeting.text.contains("看到"))
         XCTAssertTrue(greeting.text.contains("AI"))
-        XCTAssertFalse(greeting.text.contains("看到"))
+        XCTAssertFalse(greeting.text.hasPrefix("Hi Alex"))
+        XCTAssertFalse(greeting.text.localizedCaseInsensitiveContains("saw"))
         XCTAssertFalse(greeting.text.contains("万事如意"))
         XCTAssertEqual(greeting.link, URL(string: "https://example.com/ai-health"))
     }
@@ -82,9 +82,9 @@ final class GreetingEngineTests: XCTestCase {
 
         let greeting = engine.generate(contact: contact, content: nil)
 
-        XCTAssertTrue(greeting.text.contains("Jamie"))
-        XCTAssertTrue(greeting.text.contains("thought of you"))
-        XCTAssertFalse(greeting.text.contains("刚刚想到"))
+        XCTAssertTrue(greeting.text.contains("刚刚想到"))
+        XCTAssertFalse(greeting.text.hasPrefix("Hi Jamie"))
+        XCTAssertFalse(greeting.text.contains("Thought of you"))
         XCTAssertFalse(greeting.text.isEmpty)
         XCTAssertNil(greeting.link)
     }

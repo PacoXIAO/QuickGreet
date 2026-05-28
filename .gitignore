@@ -2,3 +2,9 @@
 .build/
 .DS_Store
 .swiftpm/
+Sources/QuickGreetApp/Resources/QuickGreet.iconset/
+dist/
+Private/
+Sources/QuickGreetCore/PrivateLicense/
+xcuserdata/
+*.xcuserstate

@@ -46,7 +46,7 @@ struct NewsSourceEditorView: View {
             }
             .formStyle(.grouped)
 
-            List(appState.newsSources) { source in
+            List(sortedNewsSources) { source in
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(source.name)
@@ -59,10 +59,17 @@ struct NewsSourceEditorView: View {
 
                     Spacer()
 
-                    if !source.isEnabled {
-                        Text("停用")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                    Toggle("", isOn: Binding(
+                        get: { source.isEnabled },
+                        set: { isEnabled in
+                            appState.setNewsSourceEnabled(sourceID: source.id, isEnabled: isEnabled)
+                        }
+                    ))
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
+                    .transaction { transaction in
+                        transaction.animation = .easeInOut(duration: 0.12)
                     }
 
                     Button {
@@ -77,7 +84,7 @@ struct NewsSourceEditorView: View {
                     } label: {
                         Image(systemName: "trash")
                     }
-                    .help("停用")
+                    .help("删除")
                 }
                 .padding(.vertical, 4)
             }
@@ -86,6 +93,18 @@ struct NewsSourceEditorView: View {
 
     private var canSave: Bool {
         !draftName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && validFeedURL != nil
+    }
+
+    private var sortedNewsSources: [NewsSource] {
+        appState.newsSources.sorted { lhs, rhs in
+            let lhsChinese = containsChinese(lhs.name)
+            let rhsChinese = containsChinese(rhs.name)
+            if lhsChinese != rhsChinese {
+                return lhsChinese && !rhsChinese
+            }
+
+            return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
+        }
     }
 
     private func saveDraft() {
@@ -143,6 +162,12 @@ struct NewsSourceEditorView: View {
             return "医疗健康"
         case .generalFallback:
             return "通用"
+        }
+    }
+
+    private func containsChinese(_ value: String) -> Bool {
+        value.unicodeScalars.contains { scalar in
+            (0x4E00...0x9FFF).contains(Int(scalar.value))
         }
     }
 }

@@ -16,17 +16,24 @@ struct Bootstrap {
             picker: ContactPicker(),
             templateEngine: LocalTemplateEngine(),
             licenseGate: LicenseGate(),
-            apiKeyStore: KeychainAPIKeyStore()
+            licenseKeyValidator: makeLicenseKeyValidator(),
+            apiKeyStore: KeychainAPIKeyStore(),
+            modelProvider: OpenAICompatibleModelGreetingProvider()
         )
+    }
+
+    private static func makeLicenseKeyValidator() -> any LicenseKeyValidating {
+        #if QUICKGREET_PRO_LICENSE
+        ProLicenseKeyValidator()
+        #else
+        FreeOnlyLicenseKeyValidator()
+        #endif
     }
 }
 
 final class InMemoryFallbackStore: DataStore, @unchecked Sendable {
     private let lock = NSLock()
-    private var contacts: [Contact] = [
-        Contact(fullName: "张三", surname: "张", category: "朋友", tags: ["AI"], weight: 5),
-        Contact(fullName: "李四", surname: "李", category: "客户", tags: ["科技"], weight: 8)
-    ]
+    private var contacts: [Contact] = []
     private var logs: [InteractionLog] = []
     private var cache: [ContentItem] = []
     private var sources: [NewsSource] = []
@@ -82,6 +89,12 @@ final class InMemoryFallbackStore: DataStore, @unchecked Sendable {
         lock.withLock {
             sources.removeAll { $0.id == source.id || $0.url == source.url }
             sources.append(source)
+        }
+    }
+
+    func deleteNewsSource(id: UUID) throws {
+        lock.withLock {
+            sources.removeAll { $0.id == id }
         }
     }
 }

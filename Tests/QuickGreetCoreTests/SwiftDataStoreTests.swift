@@ -111,6 +111,20 @@ final class SwiftDataStoreTests: XCTestCase {
         XCTAssertFalse(sources[0].isEnabled)
     }
 
+    func testDeleteNewsSourceRemovesSource() throws {
+        let store = try SwiftDataStore.inMemory()
+        let source = NewsSource(
+            name: "Example",
+            url: URL(string: "https://example.com/rss")!,
+            topic: .technology
+        )
+
+        try store.saveNewsSource(source)
+        try store.deleteNewsSource(id: source.id)
+
+        XCTAssertTrue(try store.fetchNewsSources().isEmpty)
+    }
+
     func testFetchContactsUsesStableCreatedAtThenNameOrdering() throws {
         let store = try SwiftDataStore.inMemory()
         let later = Date(timeIntervalSince1970: 200)

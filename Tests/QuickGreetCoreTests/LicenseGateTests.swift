@@ -12,4 +12,10 @@ final class LicenseGateTests: XCTestCase {
         XCTAssertTrue(gate.canEnableContacts(Array(contacts.prefix(10)), license: .free))
         XCTAssertTrue(gate.canEnableContacts(contacts, license: .pro(provider: "local", lastVerifiedAt: nil)))
     }
+
+    func testOpenSourceLicenseValidatorDoesNotUnlockPro() {
+        let validator = FreeOnlyLicenseKeyValidator()
+
+        XCTAssertNil(validator.licenseState(for: "QGPRO1.example", checkedAt: Date()))
+    }
 }

@@ -18,21 +18,23 @@ struct ContactEditorView: View {
             }
 
             HStack(spacing: 12) {
-                TextField("标签：AI, 跑步, 上海", text: $tagText)
+                TextField("标签：AI 跑步 上海", text: $tagText)
                     .textFieldStyle(.roundedBorder)
                     .onChange(of: tagText) { _, newValue in
-                        contact.tags = newValue
-                            .split(separator: ",")
-                            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-                            .filter { !$0.isEmpty }
+                        contact.tags = tags(from: newValue)
                     }
 
-                Stepper(value: $contact.weight, in: 1...10) {
-                    Text("权重 \(contact.weight)")
+                HStack(spacing: 6) {
+                    Text("权重")
+                        .foregroundStyle(.secondary)
+                    TextField("权重", value: $contact.weight, format: .number)
+                        .textFieldStyle(.roundedBorder)
                         .monospacedDigit()
-                        .frame(width: 58, alignment: .leading)
+                        .frame(width: 46)
+                    Stepper("调整权重", value: $contact.weight, in: 1...10)
+                        .labelsHidden()
                 }
-                .frame(width: 128)
+                .frame(width: 132)
 
                 Toggle("启用", isOn: $contact.isEnabled)
                     .frame(width: 72)
@@ -53,5 +55,13 @@ struct ContactEditorView: View {
         .onChange(of: contact.id) { _, _ in
             tagText = contact.tags.joined(separator: ", ")
         }
+    }
+
+    private func tags(from value: String) -> [String] {
+        value
+            .split { character in
+                character == "," || character == "，" || character.isWhitespace
+            }
+            .map(String.init)
     }
 }

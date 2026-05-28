@@ -18,7 +18,12 @@ let package = Package(
         .executableTarget(
             name: "QuickGreetApp",
             dependencies: ["QuickGreetCore"],
-            path: "Sources/QuickGreetApp"
+            path: "Sources/QuickGreetApp",
+            exclude: ["Resources/QuickGreet.iconset"],
+            resources: [
+                .copy("Resources/QuickGreetIcon.png"),
+                .copy("Resources/QuickGreetIcon.icns")
+            ]
         ),
         .testTarget(
             name: "QuickGreetCoreTests",

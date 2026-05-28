@@ -2,9 +2,23 @@ import Foundation
 import Security
 
 public protocol APIKeyStoring: Sendable {
-    func readAPIKey() throws -> String?
-    func saveAPIKey(_ key: String) throws
-    func deleteAPIKey() throws
+    func readAPIKey(account: String) throws -> String?
+    func saveAPIKey(_ key: String, account: String) throws
+    func deleteAPIKey(account: String) throws
+}
+
+public extension APIKeyStoring {
+    func readAPIKey() throws -> String? {
+        try readAPIKey(account: "model-api-key")
+    }
+
+    func saveAPIKey(_ key: String) throws {
+        try saveAPIKey(key, account: "model-api-key")
+    }
+
+    func deleteAPIKey() throws {
+        try deleteAPIKey(account: "model-api-key")
+    }
 }
 
 public enum APIKeyStoreError: Error {
@@ -15,15 +29,20 @@ public enum APIKeyStoreError: Error {
 
 public final class KeychainAPIKeyStore: APIKeyStoring, Sendable {
     private let service: String
-    private let account: String
 
     public init(service: String = "com.quickgreet.app", account: String = "model-api-key") {
         self.service = service
-        self.account = account
+        self.defaultAccount = account
     }
 
+    private let defaultAccount: String
+
     public func readAPIKey() throws -> String? {
-        var query = baseQuery()
+        try readAPIKey(account: defaultAccount)
+    }
+
+    public func readAPIKey(account: String) throws -> String? {
+        var query = baseQuery(account: account)
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
 
@@ -39,17 +58,21 @@ public final class KeychainAPIKeyStore: APIKeyStoring, Sendable {
     }
 
     public func saveAPIKey(_ key: String) throws {
+        try saveAPIKey(key, account: defaultAccount)
+    }
+
+    public func saveAPIKey(_ key: String, account: String) throws {
         let attributesToUpdate: [String: Any] = [
             kSecValueData as String: Data(key.utf8),
             kSecAttrAccessible as String: kSecAttrAccessibleWhenUnlockedThisDeviceOnly
         ]
-        let updateStatus = SecItemUpdate(baseQuery() as CFDictionary, attributesToUpdate as CFDictionary)
+        let updateStatus = SecItemUpdate(baseQuery(account: account) as CFDictionary, attributesToUpdate as CFDictionary)
         if updateStatus == errSecSuccess { return }
         guard updateStatus == errSecItemNotFound else {
             throw APIKeyStoreError.keychainStatus(updateStatus)
         }
 
-        var query = baseQuery()
+        var query = baseQuery(account: account)
         query[kSecValueData as String] = Data(key.utf8)
         query[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
         let addStatus = SecItemAdd(query as CFDictionary, nil)
@@ -57,12 +80,16 @@ public final class KeychainAPIKeyStore: APIKeyStoring, Sendable {
     }
 
     public func deleteAPIKey() throws {
-        let status = SecItemDelete(baseQuery() as CFDictionary)
+        try deleteAPIKey(account: defaultAccount)
+    }
+
+    public func deleteAPIKey(account: String) throws {
+        let status = SecItemDelete(baseQuery(account: account) as CFDictionary)
         if status == errSecItemNotFound { return }
         guard status == errSecSuccess else { throw APIKeyStoreError.keychainStatus(status) }
     }
 
-    private func baseQuery() -> [String: Any] {
+    private func baseQuery(account: String) -> [String: Any] {
         [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,

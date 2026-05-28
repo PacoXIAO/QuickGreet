@@ -60,4 +60,21 @@ final class PromptBuilderTests: XCTestCase {
         XCTAssertEqual(prompt.components(separatedBy: "<<<END_REFERENCE_TITLE>>>").count - 1, 1)
         XCTAssertEqual(prompt.components(separatedBy: "<<<END_REFERENCE_SUMMARY>>>").count - 1, 1)
     }
+
+    func testPromptIncludesVariationInstructionWhenRegenerating() {
+        let contact = Contact(fullName: "王小红", surname: "王", category: "客户", tags: ["医疗健康"], weight: 7)
+        let builder = PromptBuilder()
+
+        let prompt = builder.buildPrompt(
+            contact: contact.anonymizedContext,
+            contentTitle: "AI 医疗新闻",
+            contentSummary: "一个轻量新闻摘要",
+            previousGreeting: "刚看到这条消息，感觉你可能会感兴趣。",
+            variationToken: "test-token"
+        )
+
+        XCTAssertTrue(prompt.contains("上一条是：刚看到这条消息，感觉你可能会感兴趣。"))
+        XCTAssertTrue(prompt.contains("变化标记：test-token"))
+        XCTAssertTrue(prompt.contains("避免和上一条高度相似"))
+    }
 }

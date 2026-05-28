@@ -128,6 +128,15 @@ public final class SwiftDataStore: DataStore, @unchecked Sendable {
         try ctx.save()
     }
 
+    public func deleteNewsSource(id: UUID) throws {
+        let ctx = context()
+        let descriptor = FetchDescriptor<StoredNewsSource>(predicate: #Predicate { $0.id == id })
+        for item in try ctx.fetch(descriptor) {
+            ctx.delete(item)
+        }
+        try ctx.save()
+    }
+
     private func context() -> ModelContext {
         ModelContext(container)
     }

@@ -3,6 +3,7 @@ import SwiftUI
 
 struct MenuBarPopoverView: View {
     @Bindable var appState: AppState
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -20,24 +21,19 @@ struct MenuBarPopoverView: View {
                 Button {
                     appState.refreshCards()
                 } label: {
-                    Image(systemName: "arrow.clockwise")
+                    Image(systemName: "person.2.wave.2")
                 }
                 .buttonStyle(.borderless)
-                .help("刷新推荐")
+                .help("换一批需要问候的人员名单")
 
-                SettingsLink {
+                Button {
+                    openSettingsInFront()
+                } label: {
                     Image(systemName: "gearshape")
                 }
                 .buttonStyle(.borderless)
                 .help("设置")
 
-                Button {
-                    NSApp.terminate(nil)
-                } label: {
-                    Image(systemName: "power")
-                }
-                .buttonStyle(.borderless)
-                .help("退出 QuickGreet")
             }
 
             if let error = appState.errorMessage {
@@ -60,24 +56,58 @@ struct MenuBarPopoverView: View {
                             ContactCardView(
                                 card: card,
                                 onCopy: { appState.copy(cardID: card.id) },
-                                onCopyWithLink: { appState.copy(cardID: card.id, includeLink: true) },
-                                onRegenerate: { appState.regenerate(cardID: card.id) }
+                                onCopyLink: { appState.copyLink(cardID: card.id) },
+                                onRegenerate: { appState.regenerate(cardID: card.id) },
+                                onGreetingChange: { appState.updateGreeting(cardID: card.id, text: $0) }
                             )
                         }
                     }
+                    .frame(maxWidth: .infinity)
                     .padding(.vertical, 1)
                 }
-                .frame(width: 360)
-                .frame(minHeight: 240, maxHeight: 420)
+                .scrollIndicators(.visible)
+                .frame(maxWidth: .infinity)
+                .frame(height: recommendedListHeight)
             }
         }
-        .frame(width: 384)
+        .frame(width: 384, alignment: .leading)
         .padding(12)
         .task {
             appState.reload()
             if appState.cards.isEmpty {
-                appState.refreshCards()
+                appState.refreshContentCache()
             }
         }
+    }
+
+    private var recommendedListHeight: CGFloat {
+        let visibleCount = min(max(appState.cards.count, 1), 5)
+        let rowHeight: CGFloat = 132
+        let spacing: CGFloat = 8
+        return CGFloat(visibleCount) * rowHeight + CGFloat(max(visibleCount - 1, 0)) * spacing
+    }
+
+    private func openSettingsInFront() {
+        NSApp.activate(ignoringOtherApps: true)
+        openSettings()
+
+        for delay in [0.05, 0.2, 0.5] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                NSApp.activate(ignoringOtherApps: true)
+                bringSettingsWindowToFront()
+            }
+        }
+    }
+
+    private func bringSettingsWindowToFront() {
+        let candidate = NSApp.windows.last { window in
+            window.isVisible
+                && !window.isMiniaturized
+                && window.canBecomeKey
+                && window.level == .normal
+        }
+
+        candidate?.makeKeyAndOrderFront(nil)
+        candidate?.orderFrontRegardless()
     }
 }
