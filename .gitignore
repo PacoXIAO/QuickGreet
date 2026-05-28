@@ -4,6 +4,7 @@
 .swiftpm/
 Sources/QuickGreetApp/Resources/QuickGreet.iconset/
 dist/
+landing/
 Private/
 Sources/QuickGreetCore/PrivateLicense/
 xcuserdata/
