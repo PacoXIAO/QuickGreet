@@ -6,9 +6,14 @@ cd "$ROOT_DIR"
 
 export CLANG_MODULE_CACHE_PATH="${CLANG_MODULE_CACHE_PATH:-$ROOT_DIR/.build/clang-module-cache}"
 
-swift build --disable-sandbox
+swift_flags=()
+if [[ "${QUICKGREET_PRO_LICENSE:-0}" == "1" ]]; then
+    swift_flags+=("-Xswiftc" "-DQUICKGREET_PRO_LICENSE")
+fi
 
-BIN_DIR="$(swift build --disable-sandbox --show-bin-path)"
+swift build --disable-sandbox "${swift_flags[@]}"
+
+BIN_DIR="$(swift build --disable-sandbox "${swift_flags[@]}" --show-bin-path)"
 EXECUTABLE="$BIN_DIR/QuickGreetApp"
 APP_BUNDLE="$ROOT_DIR/.build/QuickGreetApp.app"
 CONTENTS_DIR="$APP_BUNDLE/Contents"
@@ -39,7 +44,7 @@ cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
     <key>CFBundleVersion</key>
     <string>1</string>
     <key>LSMinimumSystemVersion</key>
-    <string>14.0</string>
+    <string>12.0</string>
 </dict>
 </plist>
 PLIST
